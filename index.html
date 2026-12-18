@@ -6,21 +6,19 @@
     <title>Internship Application Tracker</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="style.css" />
+    <script src="vendor/chart.umd.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
     <header>
       <div class="container">
-        <p class="eyebrow">INST630 · FINAL PROJECT</p>
-        <h1>Internship Application Tracker</h1>
-        <p>
-          Keep your applications, interview dates, and next steps in one place.
-        </p>
         <nav aria-label="Main navigation">
-          <a href="#applications">Applications</a
-          ><a href="#application-form">Add an application</a
-          ><a href="#about">About</a>
+          <a href="#applications">Applications</a><a href="#about">About</a
+          ><button id="export">↓ Export CSV</button>
         </nav>
+        <p class="eyebrow">◆ &nbsp; INTERNSHIP TRACKER</p>
+        <h1>Application dashboard</h1>
+        <p>Track your progress and plan your next follow-up.</p>
       </div>
     </header>
     <main class="container">
@@ -30,6 +28,21 @@
         id="stats"
       ></section>
       <p id="message" role="status" aria-live="polite"></p>
+      <div class="overview">
+        <section class="panel">
+          <h2>Application status</h2>
+          <div class="distribution">
+            <div class="ring">
+              <canvas id="chart" aria-hidden="true"></canvas>
+            </div>
+            <div id="legend"></div>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Deadlines &amp; follow-ups</h2>
+          <div id="agenda"></div>
+        </section>
+      </div>
       <div class="layout">
         <section class="panel" id="applications">
           <h2>My applications</h2>
@@ -58,11 +71,13 @@
               </select></label
             >
           </div>
+          <button class="secondary" id="clear">Clear filters</button>
           <p id="result-count" role="status" class="muted"></p>
           <div id="application-list"></div>
           <button type="button" id="demo" class="secondary">
             Load sample applications
           </button>
+          <button id="purge" class="secondary">Remove samples</button>
           <p id="sample-feedback" role="status"></p>
           <p class="muted small">
             Sample applications are fictional. Your entries are saved in this
@@ -102,8 +117,37 @@
               </select></label
             >
             <label
+              >Application deadline<input name="deadline" type="date"
+            /></label>
+            <label
               >Follow-up / interview date<input name="followup" type="date"
             /></label>
+            <details>
+              <summary>Job details (optional)</summary>
+              <label
+                >Job posting URL<input
+                  name="url"
+                  type="url"
+                  pattern="https?://.+"
+                  placeholder="https://..."
+                  title="Start with https:// or http://"
+              /></label>
+              <label>Location<input name="location" maxlength="120" /></label>
+              <label
+                >Work arrangement<select name="mode">
+                  <option value="">Unspecified</option>
+                  <option>Remote</option>
+                  <option>Hybrid</option>
+                  <option>On-site</option>
+                </select></label
+              >
+              <label
+                >Compensation<input
+                  name="pay"
+                  maxlength="80"
+                  placeholder="$25/hour"
+              /></label>
+            </details>
             <label
               >Notes<textarea
                 name="notes"
@@ -125,14 +169,46 @@
       <section id="about" class="about">
         <h2>About this project</h2>
         <p>
-          A simple tracker for students managing internship and job
-          applications. This tracker uses HTML, CSS, JavaScript, and
-          localStorage. Data stays in the current browser and does not sync
-          across devices. Anyone using this browser profile can read your notes.
-          Avoid sensitive details, especially on shared computers.
+          Keep your internship and job applications in one place, from saving a
+          posting to preparing for an interview.
+        </p>
+        <h3>How to use the tracker</h3>
+        <ol>
+          <li>
+            Enter the company, position and application date. If you haven’t
+            applied yet, choose <strong>Saved</strong> and use the date you
+            saved the posting.
+          </li>
+          <li>
+            Add the application deadline and any follow-up or interview date,
+            then select <strong>Save application</strong>.
+          </li>
+          <li>
+            Select a dashboard reminder to edit the entry. Clear a date to
+            dismiss its reminder. Past deadlines disappear from the dashboard
+            but stay on the application.
+          </li>
+          <li>
+            Search by company or position, filter by status or sort the list.
+            Choose <strong>Edit</strong> to update your status or notes.
+          </li>
+        </ol>
+        <h3>Privacy</h3>
+        <p>
+          Data stays in the current browser and does not sync across devices.
+          Anyone using this browser profile can read your notes. Avoid sensitive
+          details, especially on shared computers.
         </p>
       </section>
     </main>
     <footer class="container">INST630 Final Project</footer>
+    <dialog aria-labelledby="question">
+      <h2 id="question"></h2>
+      <p id="warning"></p>
+      <form method="dialog" class="actions">
+        <button value="cancel" class="secondary" autofocus>Cancel</button
+        ><button value="delete" id="confirm">Delete</button>
+      </form>
+    </dialog>
   </body>
 </html>

@@ -14,6 +14,12 @@ The tracker uses localStorage in the current browser profile and site. Clearing 
 
 ## Implementation
 
-HTML, CSS Grid and Flexbox, and vanilla JavaScript. The sample loader uses fetch and async/await. No account or API key is required.
+HTML, CSS Grid and Flexbox, JavaScript and [Chart.js 4.4.9](https://www.chartjs.org/) (MIT, bundled in vendor with its license). The sample loader uses fetch and async/await. No account or API key is required.
 
-OpenAI ChatGPT (Codex) assisted with extracting the sample JSON, implementing and testing the loader, updating accessibility and privacy feedback, formatting and documentation.
+OpenAI ChatGPT (Codex) assisted with extracting the sample JSON, implementing and testing the loader, updating accessibility and privacy feedback, formatting and documentation. It also generated the dashboard redesign, chart integration, date reminders, optional job fields, confirmation dialog, sample cleanup, CSV export and browser checks.
+
+## Dashboard
+
+The chart and CSV include every record, including samples, regardless of list filters. Remove samples before exporting personal data. Keep the CSV private because it includes notes. The app does not import CSV files.
+
+The reminder panel lists application deadlines from today onward alongside follow-ups and interviews, including overdue follow-ups, for all statuses except Rejected. Select a reminder to edit the application. Clear the date to dismiss it. Past deadlines remain on application cards and in CSV exports. These reminders appear only in the app. Sample dates are relative to the day samples are loaded.

@@ -5,6 +5,21 @@ const form = document.querySelector("#application-form");
 const message = document.querySelector("#message");
 const list = document.querySelector("#application-list");
 let applications = [];
+const $ = (selector) => document.querySelector(selector);
+const fields = [
+  "company",
+  "position",
+  "date",
+  "deadline",
+  "status",
+  "followup",
+  "notes",
+  "location",
+  "url",
+  "mode",
+  "pay",
+];
+let chart;
 let editingId = null;
 
 // Keep unexpected or damaged saved data from breaking the page.
@@ -18,6 +33,7 @@ try {
         ["id", "company", "position", "date", "followup", "notes"].every(
           (key) => typeof app[key] === "string",
         ) &&
+        (app.deadline == null || typeof app.deadline === "string") &&
         statuses.includes(app.status),
     )
   )
@@ -71,6 +87,7 @@ function renderApplications() {
     stats.append(card);
   });
 
+  renderOverview();
   const query = document.querySelector("#search").value.trim().toLowerCase();
   const status = document.querySelector("#filter").value;
   const sort = document.querySelector("#sort").value;
@@ -105,16 +122,32 @@ function renderApplications() {
     const top = element("div", "", "card-top");
     const heading = element("div", "");
     heading.append(element("h3", app.company), element("p", app.position));
-    top.append(heading, element("span", app.status, "badge"));
+    top.append(heading, element("span", app.status, "badge " + app.status));
     card.append(
       top,
       element("p", "Application date: " + formatDate(app.date), "muted small"),
+      element(
+        "p",
+        "Application deadline: " + formatDate(app.deadline),
+        "muted small",
+      ),
       element(
         "p",
         "Follow-up / interview: " + formatDate(app.followup),
         "muted small",
       ),
     );
+    const details = [app.location, app.mode, app.pay]
+      .filter(Boolean)
+      .join(" · ");
+    if (details) card.append(element("p", details));
+    if (/^https?:\/\//i.test(app.url)) {
+      const link = element("a", "View job posting");
+      link.href = app.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      card.append(link);
+    }
     if (app.notes) card.append(element("p", app.notes, "notes"));
     const actions = element("div", "", "actions");
     const edit = element("button", "Edit", "secondary");
@@ -124,14 +157,9 @@ function renderApplications() {
     const remove = element("button", "Delete", "secondary");
     remove.type = "button";
     remove.setAttribute("aria-label", `Delete ${app.company} ${app.position}`);
-    remove.addEventListener("click", () => {
-      if (!confirm(`Delete the ${app.position} application at ${app.company}?`))
-        return;
-      applications = applications.filter((item) => item.id !== app.id);
-      if (editingId === app.id) resetForm();
-      if (saveApplications()) message.textContent = "Application deleted.";
-      renderApplications();
-    });
+    remove.addEventListener("click", () =>
+      askDelete([app], app.company + " — " + app.position),
+    );
     actions.append(edit, remove);
     card.append(actions);
     list.append(card);
@@ -141,6 +169,7 @@ function renderApplications() {
 function resetForm() {
   editingId = null;
   form.reset();
+  $("details").open = false;
   document.querySelector("#form-title").textContent = "Add an application";
   document.querySelector("#save").textContent = "Save application";
   document.querySelector("#cancel").hidden = true;
@@ -148,9 +177,8 @@ function resetForm() {
 
 function editApplication(app) {
   editingId = app.id;
-  ["company", "position", "date", "status", "followup", "notes"].forEach(
-    (key) => (form.elements[key].value = app[key]),
-  );
+  $("details").open = Boolean(app.location || app.url || app.mode || app.pay);
+  fields.forEach((key) => (form.elements[key].value = app[key] ?? ""));
   document.querySelector("#form-title").textContent = "Edit application";
   document.querySelector("#save").textContent = "Save changes";
   document.querySelector("#cancel").hidden = false;
@@ -165,9 +193,7 @@ form.addEventListener("submit", (event) => {
       editingId ||
       Date.now().toString(36) + Math.random().toString(36).slice(2),
   };
-  ["company", "position", "date", "status", "followup", "notes"].forEach(
-    (key) => (application[key] = data.get(key).trim()),
-  );
+  fields.forEach((key) => (application[key] = data.get(key).trim()));
   if (!application.company || !application.position) {
     message.textContent = "Company and position cannot contain only spaces.";
     return;
@@ -193,6 +219,15 @@ document.querySelector("#sort").addEventListener("change", renderApplications);
 const demo = document.querySelector("#demo");
 const feedback = document.querySelector("#sample-feedback");
 
+// Keep fictional reminders useful whenever the demo is opened.
+function relativeDate(offset) {
+  const now = new Date();
+  return new Date(
+    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + offset),
+  )
+    .toISOString()
+    .slice(0, 10);
+}
 async function loadSamples() {
   demo.disabled = true;
   feedback.textContent = "Loading sample applications…";
@@ -207,12 +242,13 @@ async function loadSamples() {
           app &&
           /^sample-\d+$/.test(app.id) &&
           typeof app.id === "string" &&
-          ["company", "position", "date", "followup", "notes"].every(
+          ["company", "position", "notes"].every(
             (key) => typeof app[key] === "string",
           ) &&
           app.company.trim() &&
           app.position.trim() &&
-          app.date &&
+          Number.isInteger(app.daysAgo) &&
+          Number.isInteger(app.followupOffset) &&
           statuses.includes(app.status),
       )
     ) {
@@ -226,8 +262,15 @@ async function loadSamples() {
     // Check the current list after the request so edits made while waiting survive.
     const before = applications.length;
     samples.forEach((sample) => {
-      if (!applications.some((app) => app.id === sample.id))
-        applications.push(sample);
+      if (!applications.some((app) => app.id === sample.id)) {
+        const { daysAgo, followupOffset, ...details } = sample;
+        applications.push({
+          ...details,
+          date: relativeDate(-daysAgo),
+          deadline: sample.status === "Saved" ? relativeDate(7) : "",
+          followup: relativeDate(followupOffset),
+        });
+      }
     });
     const added = applications.length - before;
     if (!added) {
@@ -248,4 +291,176 @@ async function loadSamples() {
   }
 }
 demo.addEventListener("click", loadSamples);
+const colors = ["#829e93", "#22ad9c", "#e79523", "#086344", "#d64658"];
+const isSample = (app) => /^sample-\d+$/.test(app.id);
+function renderOverview() {
+  const counts = statuses.map(
+    (status) => applications.filter((app) => app.status === status).length,
+  );
+  const legend = $("#legend");
+  legend.replaceChildren();
+  statuses.forEach((status, i) => {
+    const row = element("div", status);
+    row.style.setProperty("--dot", colors[i]);
+    row.append(element("strong", counts[i]));
+    legend.append(row);
+  });
+  if (window.Chart) {
+    const data = applications.length ? counts : [1];
+    const palette = applications.length ? colors : ["#daf1e6"];
+    if (!chart)
+      chart = new Chart($("#chart"), {
+        type: "doughnut",
+        data: {
+          datasets: [{ data, backgroundColor: palette, borderWidth: 2 }],
+        },
+        options: {
+          animation: false,
+          cutout: "72%",
+          events: [],
+          plugins: { legend: { display: false } },
+        },
+      });
+    else {
+      Object.assign(chart.data.datasets[0], { data, backgroundColor: palette });
+      chart.update("none");
+    }
+  }
+  $("#export").disabled = !applications.length;
+  $("#purge").hidden = !applications.some(isSample);
+  renderAgenda();
+}
+// Compare local calendar dates without daylight saving offsets.
+function renderAgenda() {
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const agenda = $("#agenda");
+  agenda.replaceChildren();
+  applications
+    .filter((app) => app.status !== "Rejected")
+    .flatMap((app) => {
+      const events = [];
+      if (app.deadline && Date.parse(app.deadline) >= today)
+        events.push({ app, date: app.deadline, type: "Application deadline" });
+      if (app.followup)
+        events.push({ app, date: app.followup, type: "Follow-up / interview" });
+      return events;
+    })
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .forEach(({ app, date, type }) => {
+      const days = (Date.parse(date) - today) / 86400000;
+      const label =
+        days < 0
+          ? "Overdue"
+          : days === 0
+            ? "Today"
+            : days === 1
+              ? "Tomorrow"
+              : "In " + days + " days";
+      const row = element("button", "", "event");
+      const info = element("span", app.company);
+      info.append(
+        element("small", app.position),
+        element("small", type + " · " + formatDate(date)),
+      );
+      row.append(
+        info,
+        element(
+          "span",
+          label,
+          "badge " +
+            (days < 0 ? "Rejected" : days < 2 ? "Interview" : "Applied"),
+        ),
+      );
+      row.onclick = () => editApplication(app);
+      agenda.append(row);
+    });
+  if (!agenda.children.length)
+    agenda.append(
+      element(
+        "p",
+        "Add an upcoming application deadline, follow-up or interview date to see it here.",
+        "empty",
+      ),
+    );
+}
+setInterval(renderAgendaIfDateChanged, 60000);
+let lastDate = new Date().toDateString();
+function renderAgendaIfDateChanged() {
+  const date = new Date().toDateString();
+  if (lastDate !== date) {
+    lastDate = date;
+    renderAgenda();
+  }
+}
+function askDelete(items, title) {
+  const dialog = $("dialog");
+  dialog.returnValue = "";
+  $("#question").textContent = "Delete " + title + "?";
+  $("#warning").textContent =
+    "This permanently removes " +
+    items.length +
+    " record(s), including any edits.";
+  dialog.onclose = () => {
+    if (dialog.returnValue !== "delete") return;
+    const ids = new Set(items.map((item) => item.id));
+    applications = applications.filter((app) => !ids.has(app.id));
+    feedback.textContent = "";
+    if (ids.has(editingId)) resetForm();
+    if (saveApplications())
+      message.textContent = "Deleted " + items.length + " record(s).";
+    renderApplications();
+    $("#search").focus();
+  };
+  dialog.showModal();
+}
+$("#purge").onclick = () =>
+  askDelete(applications.filter(isSample), "all sample applications");
+$("#clear").onclick = () => {
+  $("#search").value = "";
+  $("#filter").value = "";
+  $("#sort").value = "newest";
+  renderApplications();
+  $("#search").focus();
+};
+// Quote multiline text and prevent spreadsheet formulas in user-entered fields.
+function csvCell(value) {
+  let text = String(value ?? "");
+  if (/^\s*[=+@-]/.test(text)) text = "'" + text;
+  return '"' + text.replaceAll('"', '""') + '"';
+}
+$("#export").onclick = () => {
+  const rows = [
+    [
+      "Company",
+      "Position",
+      "Application date",
+      "Application deadline",
+      "Status",
+      "Follow-up",
+      "Notes",
+      "Location",
+      "Job URL",
+      "Work arrangement",
+      "Compensation",
+    ],
+    ...applications.map((app) => fields.map((key) => app[key])),
+  ];
+  const csv = rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(
+    new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }),
+  );
+  link.download = "applications.csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  message.textContent = "CSV download started for all applications.";
+};
+let timeout;
+new MutationObserver(() => {
+  clearTimeout(timeout);
+  timeout = setTimeout(() => {
+    if (message.textContent) message.textContent = "";
+  }, 5500);
+}).observe(message, { childList: true });
 renderApplications();
