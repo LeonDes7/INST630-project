@@ -1,0 +1,29 @@
+[
+  {
+    "id": "sample-1",
+    "company": "Example Insurance",
+    "position": "Data Science Intern",
+    "date": "2026-11-10",
+    "status": "Interview",
+    "followup": "2026-11-17",
+    "notes": "Sample: Prepare project examples for the interview."
+  },
+  {
+    "id": "sample-2",
+    "company": "Sample Analytics",
+    "position": "Data Engineer Intern",
+    "date": "2026-11-08",
+    "status": "Applied",
+    "followup": "2026-11-20",
+    "notes": "Sample: Application submitted through company website."
+  },
+  {
+    "id": "sample-3",
+    "company": "Demo Studio",
+    "position": "Web Development Intern",
+    "date": "2026-11-06",
+    "status": "Saved",
+    "followup": "",
+    "notes": "Sample: Update resume before applying."
+  }
+]
