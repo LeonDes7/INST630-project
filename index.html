@@ -104,7 +104,8 @@
                 placeholder="Internship or job title"
             /></label>
             <label
-              >Application date <span aria-hidden="true">*</span
+              ><span id="date-label">Application date</span>
+              <span aria-hidden="true">*</span
               ><input name="date" type="date" required
             /></label>
             <label
@@ -175,9 +176,9 @@
         <h3>How to use the tracker</h3>
         <ol>
           <li>
-            Enter the company, position and application date. If you haven’t
-            applied yet, choose <strong>Saved</strong> and use the date you
-            saved the posting.
+            Enter the company and position. Choose <strong>Saved</strong> to
+            record the date you saved the posting. When you apply, change the
+            status to <strong>Applied</strong> and enter your application date.
           </li>
           <li>
             Add the application deadline and any follow-up or interview date,
@@ -185,8 +186,8 @@
           </li>
           <li>
             Select a dashboard reminder to edit the entry. Clear a date to
-            dismiss its reminder. Past deadlines disappear from the dashboard
-            but stay on the application.
+            dismiss its reminder. Upcoming deadlines appear only for saved
+            positions. Follow-ups appear for all statuses except Rejected.
           </li>
           <li>
             Search by company or position, filter by status or sort the list.

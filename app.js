@@ -125,7 +125,11 @@ function renderApplications() {
     top.append(heading, element("span", app.status, "badge " + app.status));
     card.append(
       top,
-      element("p", "Application date: " + formatDate(app.date), "muted small"),
+      element(
+        "p",
+        dateLabel(app.status) + ": " + formatDate(app.date),
+        "muted small",
+      ),
       element(
         "p",
         "Application deadline: " + formatDate(app.deadline),
@@ -166,9 +170,20 @@ function renderApplications() {
   });
 }
 
+function dateLabel(status) {
+  return status === "Saved" ? "Date saved" : "Application date";
+}
+
+function updateDateLabel() {
+  $("#date-label").textContent = dateLabel(form.elements.status.value);
+}
+form.elements.status.addEventListener("change", updateDateLabel);
+window.addEventListener("pageshow", updateDateLabel);
+
 function resetForm() {
   editingId = null;
   form.reset();
+  updateDateLabel();
   $("details").open = false;
   document.querySelector("#form-title").textContent = "Add an application";
   document.querySelector("#save").textContent = "Save application";
@@ -179,6 +194,7 @@ function editApplication(app) {
   editingId = app.id;
   $("details").open = Boolean(app.location || app.url || app.mode || app.pay);
   fields.forEach((key) => (form.elements[key].value = app[key] ?? ""));
+  updateDateLabel();
   document.querySelector("#form-title").textContent = "Edit application";
   document.querySelector("#save").textContent = "Save changes";
   document.querySelector("#cancel").hidden = false;
@@ -340,7 +356,11 @@ function renderAgenda() {
     .filter((app) => app.status !== "Rejected")
     .flatMap((app) => {
       const events = [];
-      if (app.deadline && Date.parse(app.deadline) >= today)
+      if (
+        app.status === "Saved" &&
+        app.deadline &&
+        Date.parse(app.deadline) >= today
+      )
         events.push({ app, date: app.deadline, type: "Application deadline" });
       if (app.followup)
         events.push({ app, date: app.followup, type: "Follow-up / interview" });
@@ -379,7 +399,7 @@ function renderAgenda() {
     agenda.append(
       element(
         "p",
-        "Add an upcoming application deadline, follow-up or interview date to see it here.",
+        "Add a deadline to a saved position or schedule a follow-up or interview.",
         "empty",
       ),
     );
