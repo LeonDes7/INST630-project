@@ -1,50 +1,138 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Internship Application Tracker</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
-</head>
-<body>
-  <header><div class="container"><p class="eyebrow">INST630 · WORKING PROTOTYPE</p>
-    <h1>Internship Application Tracker</h1>
-    <p>Keep your applications, interview dates, and next steps in one place.</p>
-    <nav aria-label="Main navigation"><a href="#applications">Applications</a><a href="#application-form">Add an application</a><a href="#about">About</a></nav>
-  </div></header>
-  <main class="container">
-    <section aria-label="Application totals" class="stats" id="stats"></section>
-    <p id="message" role="status" aria-live="polite"></p>
-    <div class="layout">
-      <section class="panel" id="applications">
-        <h2>My applications</h2>
-        <div class="filters">
-          <label>Search company or role<input id="search" type="search" placeholder="e.g., Data Science Intern"></label>
-          <label>Status<select id="filter"><option value="">All statuses</option><option>Saved</option><option>Applied</option><option>Interview</option><option>Offer</option><option>Rejected</option></select></label>
-          <label>Sort by<select id="sort"><option value="newest">Newest date</option><option value="oldest">Oldest date</option><option value="company">Company A–Z</option></select></label>
-        </div>
-        <p id="result-count" class="muted"></p>
-        <div id="application-list"></div>
-        <button type="button" id="demo" class="secondary">Load sample applications</button>
-        <p class="muted small">Sample applications are fictional. Your entries are saved in this browser.</p>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Internship Application Tracker</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <p class="eyebrow">INST630 · FINAL PROJECT</p>
+        <h1>Internship Application Tracker</h1>
+        <p>
+          Keep your applications, interview dates, and next steps in one place.
+        </p>
+        <nav aria-label="Main navigation">
+          <a href="#applications">Applications</a
+          ><a href="#application-form">Add an application</a
+          ><a href="#about">About</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container">
+      <section
+        aria-label="Application totals"
+        class="stats"
+        id="stats"
+      ></section>
+      <p id="message" role="status" aria-live="polite"></p>
+      <div class="layout">
+        <section class="panel" id="applications">
+          <h2>My applications</h2>
+          <div class="filters">
+            <label
+              >Search company or role<input
+                id="search"
+                type="search"
+                placeholder="e.g., Data Science Intern"
+            /></label>
+            <label
+              >Status<select id="filter">
+                <option value="">All statuses</option>
+                <option>Saved</option>
+                <option>Applied</option>
+                <option>Interview</option>
+                <option>Offer</option>
+                <option>Rejected</option>
+              </select></label
+            >
+            <label
+              >Sort by<select id="sort">
+                <option value="newest">Newest date</option>
+                <option value="oldest">Oldest date</option>
+                <option value="company">Company A–Z</option>
+              </select></label
+            >
+          </div>
+          <p id="result-count" role="status" class="muted"></p>
+          <div id="application-list"></div>
+          <button type="button" id="demo" class="secondary">
+            Load sample applications
+          </button>
+          <p id="sample-feedback" role="status"></p>
+          <p class="muted small">
+            Sample applications are fictional. Your entries are saved in this
+            browser.
+          </p>
+        </section>
+        <section class="panel form-panel">
+          <h2 id="form-title">Add an application</h2>
+          <form id="application-form">
+            <label
+              >Company <span aria-hidden="true">*</span
+              ><input
+                name="company"
+                required
+                maxlength="100"
+                placeholder="Company name"
+            /></label>
+            <label
+              >Position <span aria-hidden="true">*</span
+              ><input
+                name="position"
+                required
+                maxlength="120"
+                placeholder="Internship or job title"
+            /></label>
+            <label
+              >Application date <span aria-hidden="true">*</span
+              ><input name="date" type="date" required
+            /></label>
+            <label
+              >Status<select name="status">
+                <option>Saved</option>
+                <option selected>Applied</option>
+                <option>Interview</option>
+                <option>Offer</option>
+                <option>Rejected</option>
+              </select></label
+            >
+            <label
+              >Follow-up / interview date<input name="followup" type="date"
+            /></label>
+            <label
+              >Notes<textarea
+                name="notes"
+                rows="4"
+                maxlength="2000"
+                placeholder="Contact person, interview details, or next steps"
+              ></textarea>
+            </label>
+            <p class="muted small">* Required fields</p>
+            <div class="actions">
+              <button id="save" type="submit">Save application</button
+              ><button id="cancel" type="button" class="secondary" hidden>
+                Cancel edit
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+      <section id="about" class="about">
+        <h2>About this project</h2>
+        <p>
+          A simple tracker for students managing internship and job
+          applications. This tracker uses HTML, CSS, JavaScript, and
+          localStorage. Data stays in the current browser and does not sync
+          across devices. Anyone using this browser profile can read your notes.
+          Avoid sensitive details, especially on shared computers.
+        </p>
       </section>
-      <section class="panel form-panel">
-        <h2 id="form-title">Add an application</h2>
-        <form id="application-form">
-          <label>Company <span aria-hidden="true">*</span><input name="company" required maxlength="100" placeholder="Company name"></label>
-          <label>Position <span aria-hidden="true">*</span><input name="position" required maxlength="120" placeholder="Internship or job title"></label>
-          <label>Application date <span aria-hidden="true">*</span><input name="date" type="date" required></label>
-          <label>Status<select name="status"><option>Saved</option><option selected>Applied</option><option>Interview</option><option>Offer</option><option>Rejected</option></select></label>
-          <label>Follow-up / interview date<input name="followup" type="date"></label>
-          <label>Notes<textarea name="notes" rows="4" maxlength="2000" placeholder="Contact person, interview details, or next steps"></textarea></label>
-          <p class="muted small">* Required fields</p>
-          <div class="actions"><button id="save" type="submit">Save application</button><button id="cancel" type="button" class="secondary" hidden>Cancel edit</button></div>
-        </form>
-      </section>
-    </div>
-    <section id="about" class="about"><h2>About this project</h2><p>A simple tracker for students managing internship and job applications. This prototype uses HTML, CSS, JavaScript, and localStorage. Data stays in the current browser and does not sync across devices.</p></section>
-  </main>
-  <footer class="container">INST630 Final Project · Prototype</footer>
-</body>
+    </main>
+    <footer class="container">INST630 Final Project</footer>
+  </body>
 </html>
