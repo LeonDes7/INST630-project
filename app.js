@@ -1,4 +1,3 @@
-// Store application objects as JSON in the current browser.
 const STORAGE_KEY = "inst630-applications-v1";
 const statuses = ["Saved", "Applied", "Interview", "Offer", "Rejected"];
 const form = document.querySelector("#application-form");
@@ -22,7 +21,6 @@ const fields = [
 let chart;
 let editingId = null;
 
-// Keep unexpected or damaged saved data from breaking the page.
 try {
   const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
   if (
@@ -55,7 +53,6 @@ function saveApplications() {
   }
 }
 
-// textContent displays user input as text rather than HTML.
 function element(tag, text, className) {
   const node = document.createElement(tag);
   node.textContent = text;
@@ -235,7 +232,6 @@ document.querySelector("#sort").addEventListener("change", renderApplications);
 const demo = document.querySelector("#demo");
 const feedback = document.querySelector("#sample-feedback");
 
-// Keep fictional reminders useful whenever the demo is opened.
 function relativeDate(offset) {
   const now = new Date();
   return new Date(
@@ -275,7 +271,7 @@ async function loadSamples() {
         "The sample file is empty. You can still add your own applications.";
       return;
     }
-    // Check the current list after the request so edits made while waiting survive.
+
     const before = applications.length;
     samples.forEach((sample) => {
       if (!applications.some((app) => app.id === sample.id)) {
@@ -346,7 +342,7 @@ function renderOverview() {
   $("#purge").hidden = !applications.some(isSample);
   renderAgenda();
 }
-// Compare local calendar dates without daylight saving offsets.
+
 function renderAgenda() {
   const now = new Date();
   const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
@@ -443,7 +439,7 @@ $("#clear").onclick = () => {
   renderApplications();
   $("#search").focus();
 };
-// Quote multiline text and prevent spreadsheet formulas in user-entered fields.
+
 function csvCell(value) {
   let text = String(value ?? "");
   if (/^\s*[=+@-]/.test(text)) text = "'" + text;
